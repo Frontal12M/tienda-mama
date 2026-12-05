@@ -41,7 +41,6 @@ public class Producto {
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
-    @Column(columnDefinition = "boolean default true")
     @Column(length = 500)
     private String imagenUrl;
 
