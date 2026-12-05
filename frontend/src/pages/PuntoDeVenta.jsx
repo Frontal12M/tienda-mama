@@ -324,7 +324,11 @@ export default function PuntoDeVenta() {
             return (
               <div key={p.id} style={{ ...S.card, ...(ic ? { borderColor: '#1B7A5A', boxShadow: '0 0 0 2px rgba(27,122,90,0.2)' } : {}), ...(p.stock <= 0 ? { opacity: 0.5 } : {}) }} onClick={() => addToCart(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') addToCart(p); }}>
                 <div style={{ ...S.catTag, background: co + '20', color: co }}>{cn || 'Sin cat.'}</div>
-                <div style={S.emoji}>{em}</div>
+                {p.imagenUrl ? (
+                  <div style={S.imgWrap}><img src={p.imagenUrl} alt={p.nombre} style={S.pImg} /></div>
+                ) : (
+                  <div style={S.emoji}>{em}</div>
+                )}
                 <div style={S.pName}>{p.nombre}</div>
                 <div style={S.pPrice}>{formatMoney(p.precioVenta ?? p.precio)}</div>
                 <div style={{ ...S.pStock, color: low ? '#E07A3A' : '#999' }}>{p.stock <= 0 ? 'AGOTADO' : 'Stock: ' + p.stock}</div>
@@ -561,6 +565,8 @@ const S = {
   card: { background: '#fff', borderRadius: 14, padding: 14, cursor: 'pointer', userSelect: 'none', display: 'flex', flexDirection: 'column', gap: 4, border: '2px solid transparent', transition: 'all .15s', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', position: 'relative', overflow: 'hidden' },
   catTag: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, alignSelf: 'flex-start' },
   emoji: { fontSize: 36, textAlign: 'center', margin: '4px 0' },
+  imgWrap: { width: '100%', height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '4px 0', overflow: 'hidden', borderRadius: 8 },
+  pImg: { width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8 },
   pName: { fontSize: 14, fontWeight: 600, color: '#2C1810', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' },
   pPrice: { fontSize: 20, fontWeight: 800, color: '#1B7A5A' },
   pStock: { fontSize: 12, fontWeight: 500 },

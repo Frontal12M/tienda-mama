@@ -42,6 +42,9 @@ public class Producto {
     private Categoria categoria;
 
     @Column(columnDefinition = "boolean default true")
+    @Column(length = 500)
+    private String imagenUrl;
+
     private Boolean activo = true;
 
     private LocalDateTime fechaCreacion;
@@ -132,6 +135,14 @@ public class Producto {
 
     public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
+    }
+
+    public String getImagenUrl() {
+        return imagenUrl;
+    }
+
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
     }
 
     public Boolean getActivo() {

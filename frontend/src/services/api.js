@@ -109,6 +109,15 @@ export async function eliminarProducto(id) {
   return data;
 }
 
+export async function subirImagenProducto(productoId, file) {
+  const formData = new FormData();
+  formData.append('imagen', file);
+  const { data } = await api.post(`/productos/${productoId}/imagen`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+  return data;
+}
+
 // ============ CATEGORIAS ============
 
 export async function getCategorias() {

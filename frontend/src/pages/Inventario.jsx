@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { FiPlus, FiEdit2, FiTrash2, FiAlertTriangle, FiSearch, FiX } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiAlertTriangle, FiSearch, FiX, FiCamera } from 'react-icons/fi';
 import {
   getProductos,
   getProductosBajoStock,
@@ -9,6 +9,7 @@ import {
   actualizarProducto,
   actualizarStock,
   eliminarProducto,
+  subirImagenProducto,
 } from '../services/api';
 
 const emptyForm = {
@@ -47,6 +48,8 @@ export default function Inventario() {
   const [editandoId, setEditandoId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [cargando, setCargando] = useState(false);
+  const [imagenFile, setImagenFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
 
   const cargarDatos = useCallback(async () => {
     try {
@@ -72,6 +75,8 @@ export default function Inventario() {
   const abrirAgregar = () => {
     setEditandoId(null);
     setForm(emptyForm);
+    setImagenFile(null);
+    setImagePreview(null);
     setModalOpen(true);
   };
 
@@ -87,6 +92,8 @@ export default function Inventario() {
       stock: prod.stock ?? '',
       stockMinimo: prod.stockMinimo ?? '',
     });
+    setImagenFile(null);
+    setImagePreview(prod.imagenUrl || null);
     setModalOpen(true);
   };
 
@@ -94,6 +101,8 @@ export default function Inventario() {
     setModalOpen(false);
     setEditandoId(null);
     setForm(emptyForm);
+    setImagenFile(null);
+    setImagePreview(null);
   };
 
   const guardar = async (e) => {
@@ -113,12 +122,22 @@ export default function Inventario() {
         stockMinimo: parseInt(form.stockMinimo, 10) || 0,
         categoria: form.categoriaId ? { id: parseInt(form.categoriaId, 10) } : null,
       };
+      let productoId = editandoId;
       if (editandoId) {
         await actualizarProducto(editandoId, payload);
         toast.success('Producto actualizado');
       } else {
-        await crearProducto(payload);
+        const created = await crearProducto(payload);
+        productoId = created.id;
         toast.success('Producto creado');
+      }
+      // Upload image if selected
+      if (imagenFile && productoId) {
+        try {
+          await subirImagenProducto(productoId, imagenFile);
+        } catch {
+          toast.error('Producto guardado pero error al subir imagen');
+        }
       }
       cerrarModal();
       cargarDatos();
@@ -154,6 +173,20 @@ export default function Inventario() {
     if (prod.stock <= prod.stockMinimo) return 'var(--danger)';
     if (prod.stock <= prod.stockMinimo * 1.5) return 'var(--warning)';
     return 'var(--success)';
+  };
+
+  const handleImageSelect = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('La imagen es muy grande (max 5MB)');
+        return;
+      }
+      setImagenFile(file);
+      const reader = new FileReader();
+      reader.onload = (ev) => setImagePreview(ev.target.result);
+      reader.readAsDataURL(file);
+    }
   };
 
   return (
@@ -353,6 +386,34 @@ export default function Inventario() {
               </button>
             </div>
             <form onSubmit={guardar} style={styles.form}>
+              {/* Photo upload */}
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
+                <label style={{
+                  width: 120, height: 120, borderRadius: 16,
+                  border: '2px dashed #E8E0D8', background: '#FDFBF9',
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer', overflow: 'hidden', position: 'relative',
+                  transition: 'border-color 0.2s',
+                }}>
+                  {imagePreview ? (
+                    <img src={imagePreview} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <>
+                      <FiCamera size={28} color="#999" />
+                      <span style={{ fontSize: 12, color: '#999', marginTop: 4, fontWeight: 600 }}>Agregar foto</span>
+                    </>
+                  )}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageSelect} style={{ display: 'none' }} />
+                </label>
+                {imagePreview && (
+                  <button type="button" onClick={() => { setImagenFile(null); setImagePreview(null); }} style={{
+                    position: 'relative', top: 0, marginLeft: 8, background: 'none', border: 'none',
+                    color: '#E07A3A', cursor: 'pointer', fontSize: 13, fontWeight: 600, alignSelf: 'flex-start', padding: '4px 0',
+                  }}>
+                    <FiX size={16} /> Quitar
+                  </button>
+                )}
+              </div>
               <div style={styles.formGroup}>
                 <label style={styles.label}>Nombre *</label>
                 <input
