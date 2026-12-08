@@ -71,7 +71,10 @@ public class ProductoController {
     @PostMapping
     public ResponseEntity<?> crear(@RequestBody Producto producto) {
         try {
-        return ResponseEntity.ok(productoService.guardar(producto));
+            return ResponseEntity.ok(productoService.guardar(producto));
+        } catch (Exception e) {
+            return ResponseEntity.status(400).body(Map.of("mensaje", e.getMessage()));
+        }
     }
 
     @PutMapping("/{id}")
