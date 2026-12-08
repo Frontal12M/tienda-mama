@@ -69,7 +69,8 @@ public class ProductoController {
     }
 
     @PostMapping
-    public ResponseEntity<Producto> crear(@RequestBody Producto producto) {
+    public ResponseEntity<?> crear(@RequestBody Producto producto) {
+        try {
         return ResponseEntity.ok(productoService.guardar(producto));
     }
 
@@ -78,7 +79,11 @@ public class ProductoController {
         return productoService.buscarPorId(id)
                 .<ResponseEntity<?>>map(existing -> {
                     producto.setId(id);
-                    return ResponseEntity.ok(productoService.guardar(producto));
+                    try {
+                        return ResponseEntity.ok(productoService.guardar(producto));
+                    } catch (Exception e) {
+                        return ResponseEntity.status(400).body(Map.of("mensaje", e.getMessage()));
+                    }
                 })
                 .orElse(ResponseEntity.status(404).body(Map.of("mensaje", "Producto no encontrado con id: " + id)));
     }

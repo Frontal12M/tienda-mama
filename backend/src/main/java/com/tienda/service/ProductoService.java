@@ -46,6 +46,14 @@ public class ProductoService {
     }
 
     public Producto guardar(Producto producto) {
+        // Check for duplicate barcode
+        if (producto.getCodigoBarras() != null && !producto.getCodigoBarras().isEmpty()) {
+            productoRepository.findByCodigoBarras(producto.getCodigoBarras()).ifPresent(existing -> {
+                if (!existing.getId().equals(producto.getId())) {
+                    throw new RuntimeException("Ya existe un producto con ese codigo de barras: " + existing.getNombre());
+                }
+            });
+        }
         return productoRepository.save(producto);
     }
 
@@ -53,6 +61,10 @@ public class ProductoService {
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + id));
         producto.setActivo(false);
+        // Clear barcode so it can be reused by another product
+        if (producto.getCodigoBarras() != null) {
+            producto.setCodigoBarras(null);
+        }
         productoRepository.save(producto);
     }
 

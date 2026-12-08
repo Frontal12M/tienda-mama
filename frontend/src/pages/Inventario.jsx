@@ -142,7 +142,7 @@ export default function Inventario() {
       cerrarModal();
       cargarDatos();
     } catch {
-      toast.error('Error al guardar el producto');
+      toast.error(err?.response?.data?.mensaje || 'Error al guardar el producto');
     } finally {
       setCargando(false);
     }
