@@ -59,7 +59,7 @@ export default function Inventario() {
       ]);
       setProductos(prods);
       setCategorias(cats);
-    } catch {
+    } catch (err) {
       toast.error('Error al cargar los datos');
     }
   }, [filtro]);
@@ -135,13 +135,13 @@ export default function Inventario() {
       if (imagenFile && productoId) {
         try {
           await subirImagenProducto(productoId, imagenFile);
-        } catch {
+        } catch (err) {
           toast.error('Producto guardado pero error al subir imagen');
         }
       }
       cerrarModal();
       cargarDatos();
-    } catch {
+    } catch (err) {
       toast.error(err?.response?.data?.mensaje || 'Error al guardar el producto');
     } finally {
       setCargando(false);
@@ -153,7 +153,7 @@ export default function Inventario() {
       await actualizarStock(id, delta);
       toast.success(delta > 0 ? 'Stock aumentado' : 'Stock reducido');
       cargarDatos();
-    } catch {
+    } catch (err) {
       toast.error('Error al actualizar stock');
     }
   };
@@ -164,7 +164,7 @@ export default function Inventario() {
       await eliminarProducto(id);
       toast.success('Producto eliminado');
       cargarDatos();
-    } catch {
+    } catch (err) {
       toast.error('Error al eliminar');
     }
   };
