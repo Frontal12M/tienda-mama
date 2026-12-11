@@ -227,7 +227,7 @@ export default function ListaCompras() {
                     </span>
                     {!item._manual && (
                       <span style={estilos.itemStock}>
-                        Stock actual: {item.stockActual} / Min: {item.stockMinimo}
+                        Stock: {item.stockActual} / Min: {item.stockMinimo} → Comprar: {item.cantidadSugerida} (para tener {item.stockDespues || item.stockActual + (item.cantidadSugerida || 1)})
                       </span>
                     )}
                   </div>

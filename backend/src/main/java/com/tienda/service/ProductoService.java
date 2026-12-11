@@ -91,10 +91,12 @@ public class ProductoService {
             item.put("nombre", p.getNombre());
             item.put("stockActual", p.getStock());
             item.put("stockMinimo", p.getStockMinimo());
-            int cantidadSugerida = p.getStockMinimo() * 2 - p.getStock();
+            int cantidadSugerida = Math.max(1, p.getStockMinimo() * 2 - p.getStock());
+            int stockDespues = p.getStock() + cantidadSugerida;
             item.put("cantidadSugerida", cantidadSugerida);
+            item.put("stockDespues", stockDespues);
             item.put("precioCompra", p.getPrecioCompra());
-            item.put("costoEstimado", p.getPrecioCompra().multiply(java.math.BigDecimal.valueOf(cantidadSugerida)));
+            item.put("costoEstimado", p.getPrecioCompra() != null ? p.getPrecioCompra().multiply(java.math.BigDecimal.valueOf(cantidadSugerida)) : null);
             return item;
         }).collect(Collectors.toList());
     }
