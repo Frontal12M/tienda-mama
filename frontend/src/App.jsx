@@ -166,7 +166,7 @@ const responsiveCSS = `
   @media (max-width: 767px) {
     .sidebar-desktop { display: none !important; }
     .bottom-bar-mobile { display: flex !important; }
-    .app-main { margin-left: 0 !important; padding-bottom: 80px !important; }
+    .app-main { margin-left: 0 !important; padding-bottom: 80px !important; max-width: 100vw !important; }
   }
 `;
 
@@ -275,6 +275,8 @@ const styles = {
     marginLeft: 80,
     minHeight: '100vh',
     paddingBottom: 0,
+    maxWidth: 'calc(100vw - 80px)',
+    overflowX: 'hidden',
   },
   bottomBar: {
     position: 'fixed',
