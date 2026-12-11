@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getProductosBajoStock, getVentasHoy, getResumenVentas, getVentasRango } from '../services/api';
+import { getProductos, getProductosBajoStock, getVentasHoy, getResumenVentas, getVentasRango } from '../services/api';
 
 function hoyStr() {
   return new Date().toISOString().split('T')[0];
@@ -36,6 +36,7 @@ export default function Dashboard() {
   const [bajoStock, setBajoStock] = useState([]);
   const [ventasSemana, setVentasSemana] = useState({});
   const [cargando, setCargando] = useState(true);
+  const [productos, setProductos] = useState([]);
   const barcodeBuffer = useRef('');
 
   // Barcode scanner from dashboard
@@ -65,12 +66,14 @@ export default function Dashboard() {
       setCargando(true);
       try {
         const hoy = hoyStr();
-        const [ventasData, bajoStockData] = await Promise.all([
+        const [ventasData, bajoStockData, productosData] = await Promise.all([
           getVentasHoy(),
           getProductosBajoStock(),
+          getProductos(),
         ]);
         setVentas(ventasData || []);
         setBajoStock(bajoStockData || []);
+        setProductos(productosData || []);
         try {
           const resumenData = await getResumenVentas(hoy, hoy);
           setResumen(resumenData);
@@ -114,6 +117,13 @@ export default function Dashboard() {
   });
 
   // Top products
+  // Inventory investment calculations
+  const inversion = productos.reduce((sum, p) => sum + (Number(p.precioCompra || 0) * Number(p.stock || 0)), 0);
+  const valorInventario = productos.reduce((sum, p) => sum + (Number(p.precioVenta || 0) * Number(p.stock || 0)), 0);
+  const gananciaPotencial = valorInventario - inversion;
+  const totalProductos = productos.length;
+  const totalUnidades = productos.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+
   const productCount = {};
   ventas.forEach(v => {
     (v.detalles || []).forEach(d => {
@@ -217,6 +227,30 @@ export default function Dashboard() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Inventory Investment */}
+      <div style={{ background: "white", borderRadius: 16, padding: 24, boxShadow: "0 1px 3px rgba(0,0,0,0.06)", marginBottom: 32 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, color: "#2C1810", marginBottom: 16 }}>📦 Inversión en Inventario</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16 }}>
+          <div style={{ padding: 16, background: "#FFF3E0", borderRadius: 12, textAlign: "center" }}>
+            <div style={{ fontSize: 13, color: "#8B7355", fontWeight: 600, marginBottom: 4 }}>Invertido (costo)</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "#E07A3A", fontFamily: "Nunito, sans-serif" }}>{"$" + fmt(inversion)}</div>
+          </div>
+          <div style={{ padding: 16, background: "#E8F5E9", borderRadius: 12, textAlign: "center" }}>
+            <div style={{ fontSize: 13, color: "#8B7355", fontWeight: 600, marginBottom: 4 }}>Valor inventario (venta)</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "#1B7A5A", fontFamily: "Nunito, sans-serif" }}>{"$" + fmt(valorInventario)}</div>
+          </div>
+          <div style={{ padding: 16, background: "#E3F2FD", borderRadius: 12, textAlign: "center" }}>
+            <div style={{ fontSize: 13, color: "#8B7355", fontWeight: 600, marginBottom: 4 }}>Ganancia potencial</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "#1565C0", fontFamily: "Nunito, sans-serif" }}>{"$" + fmt(gananciaPotencial)}</div>
+          </div>
+          <div style={{ padding: 16, background: "#F3E5F5", borderRadius: 12, textAlign: "center" }}>
+            <div style={{ fontSize: 13, color: "#8B7355", fontWeight: 600, marginBottom: 4 }}>Productos / Unidades</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "#7B1FA2", fontFamily: "Nunito, sans-serif" }}>{totalProductos + " / " + totalUnidades}</div>
+          </div>
+        </div>
+        {inversion === 0 && <div style={{ marginTop: 12, padding: 12, background: "#FFF8E1", borderRadius: 8, fontSize: 13, color: "#F57F17", textAlign: "center" }}>💡 Agrega el precio de compra a tus productos para ver la inversión real</div>}
       </div>
 
       {/* Bottom: Stock Alerts + Payment Summary */}
