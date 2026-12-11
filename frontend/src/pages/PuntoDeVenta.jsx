@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import { FiSearch, FiShoppingCart, FiTrash2, FiPlus, FiMinus, FiUser, FiClock, FiPrinter, FiCamera, FiX } from 'react-icons/fi';
+import { FiSearch, FiShoppingCart, FiTrash2, FiPlus, FiMinus, FiUser, FiClock, FiPrinter, FiCamera, FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import {
   getProductos,
@@ -48,6 +48,8 @@ export default function PuntoDeVenta() {
   const scannerStreamRef = useRef(null);
   const scanIntervalRef = useRef(null);
   const [showMobileCart, setShowMobileCart] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
+  const ITEMS_PER_PAGE = 28; // 4 rows x 7 columns max
 
   useEffect(() => {
     async function load() {
@@ -80,6 +82,7 @@ export default function PuntoDeVenta() {
       r = r.filter(p => p.nombre?.toLowerCase().includes(q) || p.codigoBarras?.includes(q));
     }
     setFilteredProducts(r);
+    setCurrentPage(0);
   }, [selectedCat, query, allProducts]);
 
   function handleSearchKeyDown(e) {
@@ -307,36 +310,56 @@ export default function PuntoDeVenta() {
           ))}
         </div>
 
-        {/* Product grid */}
-        <div style={S.grid}>
-          {loading && <div style={S.empty}>Cargando productos...</div>}
-          {!loading && filteredProducts.length === 0 && (
-            <div style={S.empty}>
-              {query.trim() ? 'No se encontraron productos' : selectedCat ? 'No hay productos en esta categoria' : 'No hay productos registrados'}
-            </div>
-          )}
-          {filteredProducts.map(p => {
-            const cn = p.categoria?.nombre || '';
-            const em = getEmoji(cn);
-            const co = getColor(cn);
-            const ic = cart.find(i => i.producto.id === p.id);
-            const low = p.stock <= (p.stockMinimo || 0);
-            return (
-              <div key={p.id} style={{ ...S.card, ...(ic ? { borderColor: '#1B7A5A', boxShadow: '0 0 0 2px rgba(27,122,90,0.2)' } : {}), ...(p.stock <= 0 ? { opacity: 0.5 } : {}) }} onClick={() => addToCart(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') addToCart(p); }}>
-                <div style={{ ...S.catTag, background: co + '20', color: co }}>{cn || 'Sin cat.'}</div>
-                {p.imagenUrl ? (
-                  <div style={S.imgWrap}><img src={p.imagenUrl} alt={p.nombre} style={S.pImg} /></div>
-                ) : (
-                  <div style={S.emoji}>{em}</div>
+        {/* Product grid with pagination */}
+        {(() => {
+          const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+          const start = currentPage * ITEMS_PER_PAGE;
+          const pageProducts = filteredProducts.slice(start, start + ITEMS_PER_PAGE);
+          return (
+            <>
+              <div style={S.grid}>
+                {loading && <div style={S.empty}>Cargando productos...</div>}
+                {!loading && filteredProducts.length === 0 && (
+                  <div style={S.empty}>
+                    {query.trim() ? 'No se encontraron productos' : selectedCat ? 'No hay productos en esta categoria' : 'No hay productos registrados'}
+                  </div>
                 )}
-                <div style={S.pName}>{p.nombre}</div>
-                <div style={S.pPrice}>{formatMoney(p.precioVenta ?? p.precio)}</div>
-                <div style={{ ...S.pStock, color: low ? '#E07A3A' : '#999' }}>{p.stock <= 0 ? 'AGOTADO' : 'Stock: ' + p.stock}</div>
-                {ic && <div style={S.inCart}>{ic.cantidad} en carrito</div>}
+                {pageProducts.map(p => {
+                  const cn = p.categoria?.nombre || '';
+                  const em = getEmoji(cn);
+                  const co = getColor(cn);
+                  const ic = cart.find(i => i.producto.id === p.id);
+                  const low = p.stock <= (p.stockMinimo || 0);
+                  return (
+                    <div key={p.id} style={{ ...S.card, ...(ic ? { borderColor: '#1B7A5A', boxShadow: '0 0 0 2px rgba(27,122,90,0.2)' } : {}), ...(p.stock <= 0 ? { opacity: 0.5 } : {}) }} onClick={() => addToCart(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') addToCart(p); }}>
+                      <div style={{ ...S.catTag, background: co + '20', color: co }}>{cn || 'Sin cat.'}</div>
+                      {p.imagenUrl ? (
+                        <div style={S.imgWrap}><img src={p.imagenUrl} alt={p.nombre} style={S.pImg} /></div>
+                      ) : (
+                        <div style={S.emoji}>{em}</div>
+                      )}
+                      <div style={S.pName}>{p.nombre}</div>
+                      <div style={S.pPrice}>{formatMoney(p.precioVenta ?? p.precio)}</div>
+                      <div style={{ ...S.pStock, color: low ? '#E07A3A' : '#999' }}>{p.stock <= 0 ? 'AGOTADO' : 'Stock: ' + p.stock}</div>
+                      {ic && <div style={S.inCart}>{ic.cantidad} en carrito</div>}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
+              {totalPages > 1 && (
+                <div style={S.pagination}>
+                  <button style={{ ...S.pageBtn, ...(currentPage === 0 ? { opacity: 0.3, cursor: 'default' } : {}) }} onClick={() => currentPage > 0 && setCurrentPage(currentPage - 1)} disabled={currentPage === 0}>
+                    <FiChevronLeft size={18} />
+                  </button>
+                  <span style={S.pageInfo}>{currentPage + 1} / {totalPages}</span>
+                  <button style={{ ...S.pageBtn, ...(currentPage >= totalPages - 1 ? { opacity: 0.3, cursor: 'default' } : {}) }} onClick={() => currentPage < totalPages - 1 && setCurrentPage(currentPage + 1)} disabled={currentPage >= totalPages - 1}>
+                    <FiChevronRight size={18} />
+                  </button>
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
 
       {/* RIGHT: Cart (desktop) */}
@@ -549,7 +572,7 @@ function CartPanel({ cart, itemCount, total, metodo, recibido, cambio, canChecko
 
 /* ─── Styles ─── */
 const S = {
-  page: { display: 'flex', height: '100vh', width: '100%', overflow: 'hidden', background: '#FFF8F0', boxSizing: 'border-box' },
+  page: { display: 'flex', height: '100vh', overflow: 'hidden', background: '#FFF8F0', boxSizing: 'border-box' },
   left: { flex: 1, display: 'flex', flexDirection: 'column', padding: 16, overflow: 'hidden', minWidth: 0, boxSizing: 'border-box' },
   searchRow: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexShrink: 0 },
   searchWrap: { position: 'relative', flex: 1 },
@@ -562,7 +585,10 @@ const S = {
   catBar: { display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 12, flexShrink: 0, scrollbarWidth: 'none' },
   catBtn: { padding: '10px 18px', borderRadius: 24, border: '2px solid #E8E0D8', background: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', color: '#2C1810', transition: 'all .15s', flexShrink: 0 },
   catAct: { background: '#1B7A5A', color: '#fff', borderColor: '#1B7A5A' },
-  grid: { flex: 1, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10, alignContent: 'start', paddingBottom: 8, padding: '0 4px 8px' },
+  grid: { flex: 1, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 10, alignContent: 'start', padding: '0 4px 8px' },
+  pagination: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, padding: '8px 0', flexShrink: 0 },
+  pageBtn: { width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid #E8E0D8', background: '#fff', borderRadius: 10, cursor: 'pointer', color: '#1B7A5A', fontWeight: 700, transition: 'all .15s' },
+  pageInfo: { fontSize: 15, fontWeight: 700, color: '#2C1810' },
   card: { background: '#fff', borderRadius: 14, padding: 12, cursor: 'pointer', userSelect: 'none', display: 'flex', flexDirection: 'column', gap: 4, border: '2px solid transparent', transition: 'all .15s', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', position: 'relative', minHeight: 120 },
   catTag: { fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, alignSelf: 'flex-start' },
   emoji: { fontSize: 28, textAlign: 'center', margin: '2px 0' },
@@ -573,7 +599,7 @@ const S = {
   pStock: { fontSize: 10, fontWeight: 500 },
   inCart: { position: 'absolute', top: 8, right: 8, background: '#1B7A5A', color: '#fff', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 700 },
   empty: { gridColumn: '1 / -1', textAlign: 'center', padding: '60px 20px', color: '#999', fontSize: 16 },
-  right: { width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', borderLeft: '2px solid #E8E0D8', background: '#fff', overflow: 'hidden', boxSizing: 'border-box' },
+  right: { width: 320, flexShrink: 0, display: 'flex', flexDirection: 'column', borderLeft: '2px solid #E8E0D8', background: '#fff', overflow: 'hidden', boxSizing: 'border-box' },
   cartHdr: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '2px solid #F0E6D8', flexShrink: 0 },
   cartTtl: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 20, fontWeight: 700, fontFamily: "'Nunito', sans-serif", color: '#2C1810' },
   cartBdg: { background: '#E07A3A', color: '#fff', borderRadius: 20, padding: '2px 10px', fontSize: 14, fontWeight: 700 },
