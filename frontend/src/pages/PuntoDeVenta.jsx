@@ -549,7 +549,7 @@ function CartPanel({ cart, itemCount, total, metodo, recibido, cambio, canChecko
 
 /* ─── Styles ─── */
 const S = {
-  page: { display: 'flex', height: '100vh', width: '100vw', maxWidth: '100vw', overflow: 'hidden', background: '#FFF8F0', boxSizing: 'border-box' },
+  page: { display: 'flex', height: '100vh', width: '100%', overflow: 'hidden', background: '#FFF8F0', boxSizing: 'border-box' },
   left: { flex: 1, display: 'flex', flexDirection: 'column', padding: 16, overflow: 'hidden', minWidth: 0, boxSizing: 'border-box' },
   searchRow: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexShrink: 0 },
   searchWrap: { position: 'relative', flex: 1 },
