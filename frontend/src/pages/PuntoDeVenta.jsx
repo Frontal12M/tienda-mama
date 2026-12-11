@@ -436,6 +436,7 @@ export default function PuntoDeVenta() {
       )}
 
       <style>{`
+        *, *::before, *::after { box-sizing: border-box; }
         @keyframes scanline { from { top: 30%; } to { top: 70%; } }
         @keyframes posFade { 0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes posPop { 0% { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
@@ -548,12 +549,12 @@ function CartPanel({ cart, itemCount, total, metodo, recibido, cambio, canChecko
 
 /* ─── Styles ─── */
 const S = {
-  page: { display: 'flex', height: '100vh', width: '100%', overflow: 'hidden', background: '#FFF8F0' },
-  left: { flex: 1, display: 'flex', flexDirection: 'column', padding: 16, overflow: 'hidden', minWidth: 0 },
+  page: { display: 'flex', height: '100vh', width: '100vw', maxWidth: '100vw', overflow: 'hidden', background: '#FFF8F0', boxSizing: 'border-box' },
+  left: { flex: 1, display: 'flex', flexDirection: 'column', padding: 16, overflow: 'hidden', minWidth: 0, boxSizing: 'border-box' },
   searchRow: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexShrink: 0 },
   searchWrap: { position: 'relative', flex: 1 },
   sIcon: { position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#999', fontSize: 20, pointerEvents: 'none' },
-  sInput: { width: '100%', padding: '14px 40px 14px 44px', fontSize: 17, fontFamily: 'inherit', border: '2px solid #E8E0D8', borderRadius: 12, outline: 'none', background: '#fff', color: '#2C1810' },
+  sInput: { width: '100%', padding: '14px 40px 14px 44px', fontSize: 17, fontFamily: 'inherit', border: '2px solid #E8E0D8', borderRadius: 12, outline: 'none', background: '#fff', color: '#2C1810', boxSizing: 'border-box' },
   clearBtn: { position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#999', cursor: 'pointer', padding: 4 },
   camBtn: { width: 48, height: 48, borderRadius: 12, border: '2px solid #E8E0D8', background: '#fff', color: '#1B7A5A', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   mobCartBtn: { position: 'relative', width: 48, height: 48, borderRadius: 12, border: 'none', background: '#1B7A5A', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
@@ -572,7 +573,7 @@ const S = {
   pStock: { fontSize: 10, fontWeight: 500 },
   inCart: { position: 'absolute', top: 8, right: 8, background: '#1B7A5A', color: '#fff', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 700 },
   empty: { gridColumn: '1 / -1', textAlign: 'center', padding: '60px 20px', color: '#999', fontSize: 16 },
-  right: { width: 380, minWidth: 340, display: 'flex', flexDirection: 'column', borderLeft: '2px solid #E8E0D8', background: '#fff', overflow: 'hidden' },
+  right: { width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', borderLeft: '2px solid #E8E0D8', background: '#fff', overflow: 'hidden', boxSizing: 'border-box' },
   cartHdr: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '2px solid #F0E6D8', flexShrink: 0 },
   cartTtl: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 20, fontWeight: 700, fontFamily: "'Nunito', sans-serif", color: '#2C1810' },
   cartBdg: { background: '#E07A3A', color: '#fff', borderRadius: 20, padding: '2px 10px', fontSize: 14, fontWeight: 700 },
