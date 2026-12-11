@@ -114,6 +114,7 @@ export default function Inventario() {
     setCargando(true);
     try {
       const { categoriaId: catId, ...rest } = form;
+        rest.nombre = rest.nombre?.toUpperCase() || "";
         const payload = {
         ...rest,
         precioCompra: parseFloat(form.precioCompra) || 0,
@@ -263,7 +264,7 @@ export default function Inventario() {
               <tbody>
                 {productosFiltrados.map((p) => (
                   <tr key={p.id} style={styles.tr}>
-                    <td style={styles.td}><strong>{p.nombre}</strong></td>
+                    <td style={{...styles.td, textTransform: "uppercase"}}><strong>{p.nombre}</strong></td>
                     <td style={styles.td}>{p.codigoBarras || '—'}</td>
                     <td style={styles.td}>{p.categoria?.nombre || '—'}</td>
                     <td style={styles.td}>${(p.precioCompra ?? 0).toFixed(2)}</td>
