@@ -68,9 +68,10 @@ export default function Inventario() {
     cargarDatos();
   }, [cargarDatos]);
 
-  const productosFiltrados = productos.filter((p) =>
-    p.nombre?.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  const productosFiltrados = productos.filter((p) => {
+    const q = busqueda.toLowerCase();
+    return p.nombre?.toLowerCase().includes(q) || p.codigoBarras?.toLowerCase().includes(q);
+  });
 
   const abrirAgregar = () => {
     setEditandoId(null);
@@ -206,7 +207,7 @@ export default function Inventario() {
           <FiSearch size={18} style={{ color: 'var(--text-light)' }} />
           <input
             type="text"
-            placeholder="Buscar producto..."
+            placeholder="Buscar por nombre o código de barras..."
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             style={styles.searchInput}
