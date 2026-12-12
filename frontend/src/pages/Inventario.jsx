@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { FiPlus, FiEdit2, FiTrash2, FiAlertTriangle, FiSearch, FiX, FiCamera } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiAlertTriangle, FiSearch, FiX, FiCamera, FiLoader } from 'react-icons/fi';
 import {
   getProductos,
   getProductosBajoStock,
@@ -50,6 +50,66 @@ export default function Inventario() {
   const [cargando, setCargando] = useState(false);
   const [imagenFile, setImagenFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [buscandoCodigo, setBuscandoCodigo] = useState(false);
+  const scanBuffer = useRef('');
+  const scanTimes = useRef([]);
+
+  // Detectar escaneo de pistola en el buscador
+  const handleSearchKeyDown = (e) => {
+    const now = Date.now();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const buf = scanBuffer.current;
+      const times = scanTimes.current;
+      if (buf.length >= 4 && times.length >= 4) {
+        let allFast = true;
+        for (let i = 1; i < times.length; i++) {
+          if (times[i] - times[i - 1] > 100) { allFast = false; break; }
+        }
+        if (allFast) {
+          // Es escáner — buscar por código exacto
+          setBusqueda(buf);
+        }
+      }
+      scanBuffer.current = '';
+      scanTimes.current = [];
+      return;
+    }
+    if (e.key.length === 1) {
+      scanBuffer.current += e.key;
+      scanTimes.current.push(now);
+    }
+  };
+
+  // Buscar info del producto en Open Food Facts al escribir código de barras
+  const buscarPorCodigo = async (codigo) => {
+    if (!codigo || codigo.length < 8) return;
+    setBuscandoCodigo(true);
+    try {
+      const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${codigo}.json`);
+      const data = await res.json();
+      if (data.status === 1 && data.product) {
+        const p = data.product;
+        const nombre = (p.product_name || p.product_name_es || '').toUpperCase();
+        if (nombre) {
+          setForm(prev => ({
+            ...prev,
+            nombre: prev.nombre || nombre,
+            descripcion: prev.descripcion || (p.brands || ''),
+          }));
+          toast.success(`Producto encontrado: ${nombre}`);
+        } else {
+          toast('Código encontrado pero sin nombre', { icon: '⚠️' });
+        }
+      } else {
+        toast('Producto no encontrado en la base de datos', { icon: '🔍' });
+      }
+    } catch {
+      // Silencioso si falla la API externa
+    } finally {
+      setBuscandoCodigo(false);
+    }
+  };
 
   const cargarDatos = useCallback(async () => {
     try {
@@ -210,6 +270,7 @@ export default function Inventario() {
             placeholder="Buscar por nombre o código de barras..."
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
             style={styles.searchInput}
           />
           {busqueda && (
@@ -426,11 +487,13 @@ export default function Inventario() {
                 />
               </div>
               <div style={styles.formGroup}>
-                <label style={styles.label}>Codigo de Barras</label>
+                <label style={styles.label}>Codigo de Barras {buscandoCodigo && <span style={{ color: '#1B7A5A', fontSize: 13 }}>🔍 Buscando...</span>}</label>
                 <input
                   style={styles.input}
                   value={form.codigoBarras}
                   onChange={(e) => setForm({ ...form, codigoBarras: e.target.value })}
+                  onBlur={(e) => { if (!editandoId) buscarPorCodigo(e.target.value); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !editandoId) { e.preventDefault(); buscarPorCodigo(form.codigoBarras); } }}
                   placeholder="Escanear o escribir codigo"
                 />
               </div>
